@@ -21,7 +21,26 @@ Tips: cold day-old rice only — fresh rice steams soggy. Hottest wok, one thin 
 TEXT = RECIPE.strip() + "\n"
 
 
+def validate(text: str) -> str | None:
+    """Check the recipe against the competition gate.
+
+    Returns an error message naming the failing rule, or None if valid.
+    """
+    try:
+        text.encode("utf-8")
+    except UnicodeEncodeError as exc:
+        return f"recipe is not valid UTF-8: {exc}"
+    n = len(text)
+    if n < 1 or n > 1000:
+        return f"recipe is {n} chars, outside the 1-1000 char gate"
+    return None
+
+
 def main() -> int:
+    error = validate(TEXT)
+    if error is not None:
+        sys.stderr.write(f"error: {error}\n")
+        return 1
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "entry.txt")
